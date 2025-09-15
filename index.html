@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Medical Emergency</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚑 Railway Medical Emergency</h1>
+            <p>Report medical emergencies while traveling by train</p>
+        </header>
+
+        <main>
+            <div class="emergency-alert">
+                <p>⚠️ <strong>Emergency Contact:</strong> Dial 139 (Toll-free) or SMS to 8121281212</p>
+            </div>
+
+            <form id="emergencyForm" class="emergency-form">
+                <div class="form-group">
+                    <label for="trainNumber">Train Number/Name*</label>
+                    <input type="text" id="trainNumber" name="trainNumber" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="coachNumber">Coach Number*</label>
+                    <input type="text" id="coachNumber" name="coachNumber" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="seatNumber">Seat/Berth Number*</label>
+                    <input type="text" id="seatNumber" name="seatNumber" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="patientName">Patient Name*</label>
+                    <input type="text" id="patientName" name="patientName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="mobileNumber">Mobile Number*</label>
+                    <input type="tel" id="mobileNumber" name="mobileNumber" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="emergencyType">Type of Emergency*</label>
+                    <select id="emergencyType" name="emergencyType" required>
+                        <option value="">Select emergency type</option>
+                        <option value="heart">Heart Attack/Chest Pain</option>
+                        <option value="breathing">Breathing Difficulty</option>
+                        <option value="injury">Injury/Accident</option>
+                        <option value="unconscious">Unconsciousness</option>
+                        <option value="other">Other Medical Emergency</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Brief Description*</label>
+                    <textarea id="description" name="description" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="currentStation">Current/Next Station (if known)</label>
+                    <input type="text" id="currentStation" name="currentStation">
+                </div>
+
+                <button type="submit" class="submit-btn">Send Emergency Alert</button>
+            </form>
+
+            <div id="confirmation" class="confirmation-message" style="display: none;">
+                <h2>Emergency Alert Sent! <i class="fas fa-check-circle"></i></h2>
+                <div class="status-container">
+                    <div class="status-message" id="status-message">
+                        <i class="fas fa-spinner fa-spin"></i> Help request has been received
+                    </div>
+                    <div class="status-timeline">
+                        <div class="status-step active" data-status="reported">
+                            <div class="status-dot"></div>
+                            <div class="status-label">Reported</div>
+                        </div>
+                        <div class="status-step" data-status="acknowledged">
+                            <div class="status-dot"></div>
+                            <div class="status-label">Acknowledged</div>
+                        </div>
+                        <div class="status-step" data-status="assistance_sent">
+                            <div class="status-dot"></div>
+                            <div class="status-label">Help Sent</div>
+                        </div>
+                        <div class="status-step" data-status="resolved">
+                            <div class="status-dot"></div>
+                            <div class="status-label">Resolved</div>
+                        </div>
+                    </div>
+                </div>
+                <p>Please keep your phone nearby for further communication.</p>
+                <button onclick="resetForm()" class="reset-btn">Report Another Emergency</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2024 Indian Railways - Emergency Medical Assistance</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
