@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Create Quiz</h1>
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn">Back to Dashboard</a>
+        </header>
+        <main>
+            <div class="dashboard-section">
+                <form method="POST" class="quiz-form">
+                    <div class="form-group">
+                        <label for="title">Quiz Title:</label>
+                        <input type="text" id="title" name="title" required>
+                    </div>
+                    
+                    <h3>Questions (Add up to 5 questions):</h3>
+                    {% for i in range(1, 6) %}
+                    <div class="form-group">
+                        <label for="question_{{ i }}">Question {{ i }}:</label>
+                        <input type="text" id="question_{{ i }}" name="question_{{ i }}">
+                        <label for="answer_{{ i }}">Answer {{ i }}:</label>
+                        <input type="text" id="answer_{{ i }}" name="answer_{{ i }}">
+                    </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn">Create Quiz</button>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

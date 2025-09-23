@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recording Classes - Smart Classroom</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Smart Classroom</h2>
+                <p class="welcome-text">Welcome, {{ session.username }}!</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('teacher_dashboard') }}" class="nav-link">📁 Upload Materials</a></li>
+                    <li><a href="{{ url_for('live_transcription') }}" class="nav-link">🎙️ Live Transcription</a></li>
+                    <li><a href="{{ url_for('recording_classes') }}" class="nav-link active">🎬 Recording Classes</a></li>
+                    <li><a href="{{ url_for('manage_students') }}" class="nav-link">👥 Manage Students</a></li>
+                    <li><a href="{{ url_for('create_quiz') }}" class="nav-link">📝 Create Quiz</a></li>
+                    <li><a href="{{ url_for('view_analytics') }}" class="nav-link">📊 View Analytics</a></li>
+                    <li><a href="{{ url_for('schedule_class') }}" class="nav-link">📅 Schedule Class</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="btn logout-btn">🚪 Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="content-section active recording-classes">
+                <div class="section-header">
+                    <h1>🎬 Recording Classes</h1>
+                    <p>Manage your recorded class sessions</p>
+                </div>
+                <div class="section-content">
+                    {% if recordings %}
+                        <div class="recordings-list">
+                            <h3>Recorded Sessions</h3>
+                            <div class="recordings-grid">
+                                {% for recording in recordings %}
+                                    <div class="recording-card">
+                                        <div class="recording-header">
+                                            <h4>{{ recording.filename }}</h4>
+                                            <span class="recording-date">{{ recording.timestamp }}</span>
+                                        </div>
+                                        <div class="recording-details">
+                                            <p><strong>Teacher:</strong> {{ recording.teacher }}</p>
+                                            <p><strong>Duration:</strong> 
+                                                {% if recording.filename.endswith('.txt') %}
+                                                    {{ recording.duration }}
+                                                {% else %}
+                                                    {{ "%.2f"|format(recording.duration) }} seconds
+                                                {% endif %}
+                                            </p>
+                                            <p><strong>Transcript:</strong> {{ recording.transcript[:100] }}{% if recording.transcript|length > 100 %}...{% endif %}</p>
+                                        </div>
+                                        <div class="recording-actions">
+                                            <a href="{{ url_for('download_recording', filename=recording.filename) }}" class="btn">📥 Download</a>
+                                            {% if recording.filename.endswith('.wav') %}
+                                                <button onclick="playRecording('{{ recording.filename }}')" class="btn">▶️ Play</button>
+                                            {% else %}
+                                                <button onclick="openEditModal('{{ recording.filename }}')" class="btn">✏️ Edit</button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="no-recordings">
+                            <h3>No recordings found</h3>
+                            <p>Start a live transcription session to create recordings.</p>
+                            <a href="{{ url_for('live_transcription') }}" class="btn">🎙️ Start Transcription</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeEditModal()">&times;</span>
+            <h3>Edit Transcription</h3>
+            <textarea id="edit-textarea" style="width: 100%; height: 400px;"></textarea>
+            <input type="hidden" id="edit-filename">
+            <button onclick="saveTranscriptChanges()" class="btn" style="margin-top: 10px;">💾 Save Changes</button>
+        </div>
+    </div>
+
+    <script>
+        function playRecording(filename) {
+            // Create audio element to play the recording
+            const audio = new Audio(`/recordings/${filename}`);
+            audio.play().catch(e => {
+                console.error('Error playing audio:', e);
+                alert('Error playing recording. Please download instead.');
+            });
+        }
+
+        const editModal = document.getElementById('edit-modal');
+        const editTextArea = document.getElementById('edit-textarea');
+        const editFilenameInput = document.getElementById('edit-filename');
+
+        async function openEditModal(filename) {
+            try {
+                const response = await fetch(`/get_transcript/${filename}`);
+                const data = await response.json();
+                if (data.success) {
+                    editTextArea.value = data.content;
+                    editFilenameInput.value = filename;
+                    editModal.style.display = 'block';
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error fetching transcript:', error);
+                alert('Could not load transcript. Please try again.');
+            }
+        }
+
+        function closeEditModal() {
+            editModal.style.display = 'none';
+        }
+
+        async function saveTranscriptChanges() {
+            const filename = editFilenameInput.value;
+            const content = editTextArea.value;
+
+            try {
+                const response = await fetch('/update_transcript', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ filename: filename, content: content }),
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('Transcription updated successfully!');
+                    closeEditModal();
+                    location.reload(); // Refresh the page to show changes
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error saving transcript:', error);
+                alert('Could not save transcript. Please try again.');
+            }
+        }
+
+        // Close modal if user clicks outside of it
+        window.onclick = function(event) {
+            if (event.target == editModal) {
+                closeEditModal();
+            }
+        }
+    </script>
+</body>
+</html>

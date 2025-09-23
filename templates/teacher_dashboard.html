@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Smart Classroom</h2>
+                <p class="welcome-text">Welcome, {{ session.username }}!</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" data-section="upload" class="nav-link active">📁 Upload Materials</a></li>
+                    <li><a href="#" data-section="transcription" class="nav-link">🎙️ Live Transcription</a></li>
+                    <li><a href="{{ url_for('recording_classes') }}" class="nav-link">🎬 Recording Classes</a></li>
+                    <li><a href="#" data-section="students" class="nav-link">👥 Manage Students</a></li>
+                    <li><a href="#" data-section="quiz" class="nav-link">📝 Create Quiz</a></li>
+                    <li><a href="#" data-section="analytics" class="nav-link">📊 View Analytics</a></li>
+                    <li><a href="#" data-section="schedule" class="nav-link">📅 Schedule Class</a></li>
+                    <li><a href="#" data-section="files" class="nav-link">📄 Uploaded Files</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="btn logout-btn">🚪 Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- File Upload Section -->
+            <div id="upload-section" class="content-section active">
+                <div class="section-header">
+                    <h1>📁 Upload Lecture Materials</h1>
+                </div>
+                <div class="section-content">
+                    <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data" class="upload-form">
+                        <div class="form-group">
+                            <label for="file">Select File:</label>
+                            <input type="file" name="file" class="file-input" required>
+                        </div>
+                        <button type="submit" class="btn">📤 Upload File</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Live Transcription Section -->
+            <div id="transcription-section" class="content-section">
+                <div class="section-header">
+                    <h1>🎙️ Live Transcription</h1>
+                </div>
+                <div class="section-content">
+                    <p>Click the button below to start and stop the live transcription for your lecture.</p>
+                    <!-- UI for speech recognition -->
+                    <textarea id="live-transcript-area" placeholder="Transcription will appear here..." style="width: 100%; height: 250px; margin-top: 10px; border-radius: 5px; border: 1px solid #ccc; padding: 10px; font-size: 16px;" readonly></textarea>
+                    <div class="transcription-controls" style="display: flex; align-items: center; margin-top: 10px;">
+                        <button id="mic-toggle-btn" class="btn">🎤 Start Transcription</button>
+                        <div id="timer" style="margin-left: 20px; font-size: 18px; font-weight: bold;">00:00:00</div>
+                        <button id="save-transcription-btn" class="btn" style="display: none;">💾 Save Transcription</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Students Section -->
+            <div id="students-section" class="content-section">
+                <div class="section-header">
+                    <h1>👥 Manage Students</h1>
+                </div>
+                <div class="section-content">
+                    <p>View and manage student accounts.</p>
+                    <a href="{{ url_for('manage_students') }}" class="btn">👀 View Students</a>
+                </div>
+            </div>
+
+            <!-- Create Quiz Section -->
+            <div id="quiz-section" class="content-section">
+                <div class="section-header">
+                    <h1>📝 Create Quiz</h1>
+                </div>
+                <div class="section-content">
+                    <p>Create quizzes for your students.</p>
+                    <a href="{{ url_for('create_quiz') }}" class="btn">✏️ Create Quiz</a>
+                </div>
+            </div>
+
+            <!-- View Analytics Section -->
+            <div id="analytics-section" class="content-section">
+                <div class="section-header">
+                    <h1>📊 View Analytics</h1>
+                </div>
+                <div class="section-content">
+                    <p>See student engagement and performance metrics.</p>
+                    <a href="{{ url_for('view_analytics') }}" class="btn">📈 View Analytics</a>
+                </div>
+            </div>
+
+            <!-- Schedule Class Section -->
+            <div id="schedule-section" class="content-section">
+                <div class="section-header">
+                    <h1>📅 Schedule Class</h1>
+                </div>
+                <div class="section-content">
+                    <p>Schedule and manage your classes.</p>
+                    <a href="{{ url_for('schedule_class') }}" class="btn">📅 Schedule Class</a>
+                </div>
+            </div>
+
+            <!-- Uploaded Files Section -->
+            <div id="files-section" class="content-section">
+                <div class="section-header">
+                    <h1>📄 Uploaded Files</h1>
+                </div>
+                <div class="section-content">
+                    <ul class="file-list">
+                        {% for file in files %}
+                            <li>{{ file }}</li>
+                        {% else %}
+                            <li>No files uploaded yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Existing Navigation Logic ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = link.getAttribute('data-section') + '-section';
+
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    contentSections.forEach(s => s.classList.remove('active'));
+
+                    link.classList.add('active');
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            // --- New Speech Recognition Logic ---
+            const micBtn = document.getElementById('mic-toggle-btn');
+            const transcriptArea = document.getElementById('live-transcript-area');
+            const timerDisplay = document.getElementById('timer');
+            const saveBtn = document.getElementById('save-transcription-btn');
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                micBtn.disabled = true;
+                micBtn.textContent = 'Speech Recognition Not Supported';
+                transcriptArea.placeholder = 'Sorry, your browser does not support speech recognition.';
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            let isListening = false;
+            let timerInterval;
+            let seconds = 0;
+
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                isListening = true;
+                micBtn.textContent = '🛑 Stop Transcription';
+                micBtn.style.backgroundColor = '#dc3545';
+                saveBtn.style.display = 'none';
+                seconds = 0;
+                timerDisplay.textContent = '00:00:00';
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    let hrs = Math.floor(seconds / 3600).toString().padStart(2, '0');
+                    let mins = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+                    let secs = (seconds % 60).toString().padStart(2, '0');
+                    timerDisplay.textContent = `${hrs}:${mins}:${secs}`;
+                }, 1000);
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                micBtn.textContent = '🎤 Start Transcription';
+                micBtn.style.backgroundColor = '';
+                clearInterval(timerInterval);
+                if (transcriptArea.value.trim() !== '') {
+                    saveBtn.style.display = 'inline-block';
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                transcriptArea.value = `Error: ${event.error}`;
+            };
+
+            let final_transcript = '';
+            recognition.onresult = (event) => {
+                let interim_transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        final_transcript += event.results[i][0].transcript + ' ';
+                    } else {
+                        interim_transcript += event.results[i][0].transcript;
+                    }
+                }
+                transcriptArea.value = final_transcript + interim_transcript;
+            };
+
+            micBtn.addEventListener('click', () => {
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    final_transcript = '';
+                    transcriptArea.value = '';
+                    recognition.start();
+                }
+            });
+
+            saveBtn.addEventListener('click', () => {
+                if (transcriptArea.value.trim() !== '') {
+                    saveTranscription(transcriptArea.value, timerDisplay.textContent);
+                    saveBtn.style.display = 'none';
+                }
+            });
+
+            function saveTranscription(transcript, duration) {
+                fetch('/save_transcription', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ transcript: transcript, duration: duration }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('Transcription saved successfully.');
+                        window.location.href = "{{ url_for('recording_classes') }}";
+                    } else {
+                        console.error('Failed to save transcription.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving transcription:', error);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

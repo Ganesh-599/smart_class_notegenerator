@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Smart Classroom</h2>
+                <p class="welcome-text">Welcome, {{ session.username }}!</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" data-section="materials" class="nav-link active">📚 Lecture Materials</a></li>
+                    <li><a href="#" data-section="notes" class="nav-link">📝 My Notes</a></li>
+                    <li><a href="#" data-section="flashcards" class="nav-link">🃏 Flashcards</a></li>
+                    <li><a href="#" data-section="recordings" class="nav-link">🎬 Recorded Classes</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="btn logout-btn">🚪 Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Lecture Materials Section -->
+            <div id="materials-section" class="content-section active">
+                <div class="section-header">
+                    <h1>📚 Lecture Materials</h1>
+                </div>
+                <div class="section-content">
+                    <ul class="file-list">
+                        {% for file in files %}
+                            <li><a href="{{ url_for('download_file', filename=file) }}" class="file-link">📄 {{ file }}</a></li>
+                        {% else %}
+                            <li>No files available yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- My Notes Section -->
+            <div id="notes-section" class="content-section">
+                <div class="section-header">
+                    <h1>📝 My Notes</h1>
+                </div>
+                <div class="section-content">
+                    <p>You don't have any notes yet. Transcribed notes from live sessions will appear here.</p>
+                    <div class="notes-placeholder">
+                        <p>💭 Notes will be generated from live transcription sessions</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcards Section -->
+            <div id="flashcards-section" class="content-section">
+                <div class="section-header">
+                    <h1>🃏 Flashcards</h1>
+                </div>
+                <div class="section-content">
+                    <p>Review key points from live transcriptions using interactive flashcards.</p>
+                    <a href="{{ url_for('flashcards') }}" class="btn">🃏 View Flashcards</a>
+                </div>
+            </div>
+
+            <!-- Recorded Classes Section -->
+            <div id="recordings-section" class="content-section">
+                <div class="section-header">
+                    <h1>🎬 Recorded Classes</h1>
+                </div>
+                <div class="section-content">
+                    <p>Access recorded class sessions from your teachers.</p>
+                    <div class="recordings-list">
+                        <h3>Available Recordings</h3>
+                        <div class="recordings-grid">
+                            {% if recordings %}
+                                {% for recording in recordings %}
+                                    <div class="recording-card">
+                                        <div class="recording-header">
+                                            <h4>{{ recording.filename }}</h4>
+                                            <span class="recording-date">{{ recording.timestamp }}</span>
+                                        </div>
+                                        <div class="recording-details">
+                                            <p><strong>Teacher:</strong> {{ recording.teacher }}</p>
+                                            <p><strong>Duration:</strong> 
+                                                {% if recording.filename.endswith('.txt') %}
+                                                    {{ recording.duration }}
+                                                {% else %}
+                                                    {{ "%.2f"|format(recording.duration) }} seconds
+                                                {% endif %}
+                                            </p>
+                                            <p><strong>Transcript:</strong> {{ recording.transcript[:100] }}{% if recording.transcript|length > 100 %}...{% endif %}</p>
+                                        </div>
+                                        <div class="recording-actions">
+                                            <a href="{{ url_for('download_recording', filename=recording.filename) }}" class="btn">📥 Download</a>
+                                            {% if recording.filename.endswith('.wav') %}
+                                                <button onclick="playRecording('{{ recording.filename }}')" class="btn">▶️ Play</button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="no-recordings">
+                                    <p>No recordings available yet.</p>
+                                    <p>Recordings from live transcription sessions will appear here.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = link.getAttribute('data-section') + '-section';
+
+                    // Remove active class from all links and sections
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    contentSections.forEach(s => s.classList.remove('active'));
+
+                    // Add active class to clicked link and corresponding section
+                    link.classList.add('active');
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+        });
+
+        function playRecording(filename) {
+            const audio = new Audio(`/recordings/${filename}`);
+            audio.play().catch(e => {
+                console.error('Error playing audio:', e);
+                alert('Error playing recording. Please download instead.');
+            });
+        }
+    </script>
+</body>
+</html>

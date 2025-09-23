@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Smart Classroom Note Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Smart Classroom</h1>
+        </header>
+        <main>
+            <h2>Welcome to the Future of Note-Taking</h2>
+            <p>Your personal assistant for lecture notes and study materials, designed for the modern student.</p>
+            <a href="{{ url_for('login') }}" class="btn">Get Started</a>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Analytics Dashboard</h1>
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn">Back to Dashboard</a>
+        </header>
+        <main>
+            <div class="dashboard-section">
+                <h2>Classroom Analytics</h2>
+                <div class="analytics-grid">
+                    <div class="analytics-item">
+                        <h3>Total Students</h3>
+                        <p class="analytics-number">{{ analytics.total_students }}</p>
+                    </div>
+                    <div class="analytics-item">
+                        <h3>Total Quizzes</h3>
+                        <p class="analytics-number">{{ analytics.total_quizzes }}</p>
+                    </div>
+                    <div class="analytics-item">
+                        <h3>Active Sessions</h3>
+                        <p class="analytics-number">{{ analytics.active_sessions }}</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

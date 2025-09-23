@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Flashcards</h1>
+            <a href="{{ url_for('student_dashboard') }}" class="btn">Back to Dashboard</a>
+        </header>
+        <main>
+            <div class="dashboard-section">
+                <h2>Review Flashcards</h2>
+                {% if flashcards %}
+                <div class="flashcard-container">
+                    {% for card in flashcards %}
+                    <div class="flashcard">
+                        <div class="flashcard-question">{{ card.question }}</div>
+                        <div class="flashcard-answer">{{ card.answer }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p>No flashcards available yet. Participate in live transcription sessions to generate flashcards.</p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const flashcards = document.querySelectorAll('.flashcard');
+            flashcards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('flipped');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

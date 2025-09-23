@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Transcription - Smart Classroom</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Live Transcription</h1>
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn">End Session</a>
+        </header>
+        <main>
+            <div class="dashboard-section transcription-controls">
+                <div class="timer-section">
+                    <h3>Recording Time: <span id="timer">00:00:00</span></h3>
+                    <button id="start-record-btn" class="btn">🎤 Start Transcription</button>
+                    <button id="stop-record-btn" class="btn" disabled>🛑 Stop Transcription</button>
+                </div>
+            </div>
+            <div class="dashboard-section">
+                <h2>Live Transcript</h2>
+                <div id="transcript" class="transcript-box"></div>
+            </div>
+        </main>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.2/socket.io.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const socket = io.connect(location.protocol + '//' + document.domain + ':' + location.port);
+            const startBtn = document.getElementById('start-record-btn');
+            const stopBtn = document.getElementById('stop-record-btn');
+            const transcriptDiv = document.getElementById('transcript');
+            const timerDisplay = document.getElementById('timer');
+            let mediaRecorder;
+            let audioChunks = [];
+            let startTime;
+            let timerInterval;
+            let fullTranscript = '';
+
+            // Timer functions
+            function startTimer() {
+                startTime = Date.now();
+                timerInterval = setInterval(() => {
+                    const elapsed = Date.now() - startTime;
+                    const seconds = Math.floor(elapsed / 1000);
+                    const minutes = Math.floor(seconds / 60);
+                    const hours = Math.floor(minutes / 60);
+
+                    const displaySeconds = seconds % 60;
+                    const displayMinutes = minutes % 60;
+                    const displayHours = hours % 60;
+
+                    timerDisplay.textContent =
+                        `${displayHours.toString().padStart(2, '0')}:` +
+                        `${displayMinutes.toString().padStart(2, '0')}:` +
+                        `${displaySeconds.toString().padStart(2, '0')}`;
+                }, 1000);
+            }
+
+            function stopTimer() {
+                clearInterval(timerInterval);
+                timerDisplay.textContent = '00:00:00';
+            }
+
+            startBtn.addEventListener('click', async () => {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            const base64Audio = reader.result.split(',')[1];
+                            socket.emit('audio_stream', { audio: base64Audio });
+                        };
+                        reader.readAsDataURL(audioBlob);
+                        audioChunks = [];
+                    };
+                    mediaRecorder.start(1000); // Send data every second
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    startTimer();
+                } catch (err) {
+                    console.error('Error accessing microphone:', err);
+                    alert('Could not access the microphone. Please ensure you have given permission.');
+                }
+            });
+
+            stopBtn.addEventListener('click', () => {
+                if (mediaRecorder) {
+                    mediaRecorder.stop();
+                    stopTimer();
+
+                    // Save recording when transcription ends
+                    const endTime = Date.now();
+                    const duration = (endTime - startTime) / 1000; // Duration in seconds
+
+                    if (fullTranscript && duration > 0) {
+                        saveRecording(fullTranscript, duration);
+                    }
+                }
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            });
+
+            socket.on('transcript_update', data => {
+                transcriptDiv.innerHTML += data.transcript + ' ';
+                fullTranscript += data.transcript + ' ';
+                transcriptDiv.scrollTop = transcriptDiv.scrollHeight; // Auto-scroll
+            });
+
+            // Function to save recording
+            async function saveRecording(transcript, duration) {
+                try {
+                    const response = await fetch('/save_recording', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            transcript: transcript,
+                            duration: duration,
+                            start_time: startTime
+                        })
+                    });
+
+                    if (response.ok) {
+                        console.log('Recording saved successfully');
+                        // Optionally show a success message
+                        alert('Recording saved successfully!');
+                    } else {
+                        console.error('Failed to save recording');
+                    }
+                } catch (error) {
+                    console.error('Error saving recording:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
