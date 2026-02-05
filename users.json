@@ -14,5 +14,13 @@
     "rushi": {
         "password": "123",
         "role": "student"
+    },
+    "manju": {
+        "password": "1234",
+        "role": "student"
+    },
+    "ganesh": {
+        "password": "1234",
+        "role": "teacher"
     }
 }
